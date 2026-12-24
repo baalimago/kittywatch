@@ -7,6 +7,7 @@ about files is in this module, so another store only has to replace `store`,
 
 import io
 import os
+import threading
 from pathlib import Path
 
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -15,6 +16,8 @@ MAX_UPLOAD = 15 * 1024 * 1024
 # Pixels, by variant. `thumb` is for lists, `full` for the album and downloads.
 SIZES = {"full": 2048, "thumb": 640}
 MAX_PIXELS = 60_000_000
+# A decoded photo can take 180 MB, and app.yaml limits the app's memory.
+_decoding = threading.Semaphore(2)
 
 
 class BadPhoto(Exception):
@@ -30,6 +33,11 @@ def _path(photo_id, variant):
 
 
 def process(data):
+    with _decoding:
+        return _process(data)
+
+
+def _process(data):
     """Make the variants. Returns ({variant: jpeg bytes}, width, height).
 
     Re-encoding drops all metadata, such as the GPS position of someone's home.
