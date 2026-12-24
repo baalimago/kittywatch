@@ -44,7 +44,7 @@
   {% if stay and stay.starts_on <= today and agenda.visits %}
   <ol class="visits">
     {% for visit in agenda.visits %}
-    <li class="visit {{ visit.state }}">
+    <li class="visit is-{{ visit.state }}">
       <time datetime="{{ visit.at.strftime('%H:%M') }}">{{ visit.at.strftime('%H:%M') }}</time>
       <span class="visit-label">{{ visit.label or 'Visit' }}</span>
       <span class="visit-state">
@@ -119,7 +119,7 @@
       {% endif %}
       {% if agenda.today_only %}
       <fieldset class="special">
-        <legend>Only today</legend>
+        <legend>Also today</legend>
         {% for task in agenda.today_only %}
         {% if task.checkin %}<p class="already"><span>{{ task.title }}</span> <small>Done by {{ task.checkin.guard_name }}</small></p>
         {% else %}{{ task_box(task) }}{% endif %}

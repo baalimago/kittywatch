@@ -7,8 +7,8 @@ select { width: 100%; min-height: 2.85rem; margin-bottom: 1rem; padding: .6rem .
 .visits { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .visit { display: grid; grid-template-columns: 4rem 1fr auto; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--line); }
 .visit time { font-variant-numeric: tabular-nums; font-weight: 600; }
-.visit.later, .visit.done { color: var(--soft); }
-.visit.late .visit-state { color: var(--error); font-weight: 600; }
+.visit.is-later, .visit.is-done { color: var(--soft); }
+.visit.is-late .visit-state { color: var(--error); font-weight: 600; }
 .album-ready { display: grid; margin-bottom: 1.25rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--card); }
 .care h3 { margin-top: 1rem; }
 .already { color: var(--soft); }
@@ -33,7 +33,7 @@ select { width: 100%; min-height: 2.85rem; margin-bottom: 1rem; padding: .6rem .
 .link-row input { flex: 1; min-width: 0; }
 .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 1rem; align-items: end; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
 .row .wide, .row .weekdays { grid-column: 1 / -1; }
-.row > button { justify-self: start; }
+.row > button { justify-self: start; margin-bottom: 1rem; }
 .weekday { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.5rem; margin-right: .9rem; font-weight: 400; }
 
 .gallery { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); margin: 1.5rem 0; }

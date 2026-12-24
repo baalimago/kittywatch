@@ -48,7 +48,8 @@ if (show) {
     caption.textContent = day ? `${day}, ${guard}${note ? `: ${note}` : ""}` : "";
     progress.value = at / (all.length - 1);
     load(all[at + 1]);
-    schedule();
+    if (current === end && !paused) setPaused(true); // The button then plays it again.
+    else schedule();
   }
 
   function schedule() {

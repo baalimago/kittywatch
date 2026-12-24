@@ -16,8 +16,9 @@ if (guard) {
 
 for (const button of document.querySelectorAll("[data-share]")) {
   const { share: url, shareTitle: title } = button.dataset;
-  const label = button.textContent;
   const phone = matchMedia("(pointer: coarse)").matches && navigator.share;
+  if (!phone) button.textContent = button.textContent.replace("Share", "Copy");
+  const label = button.textContent;
   if (!phone && !navigator.clipboard) continue;
   button.hidden = false;
   button.addEventListener("click", async () => {
