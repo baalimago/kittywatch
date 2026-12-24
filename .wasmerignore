@@ -1,0 +1,4 @@
+.git/
+/tests/
+/requirements-dev.txt
+/README.md
