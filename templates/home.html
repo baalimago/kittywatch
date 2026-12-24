@@ -2,14 +2,12 @@
 {% block main %}
 <div class="narrow">
   <h1>Who's watching the cat?</h1>
-  <p class="lead">Write down how to look after your cat, then send the link to your sitters. They check in there each day, so you can see that all is well.</p>
+  <p class="lead">Plan the visits and write down how to look after your cat, then send the link to your cat guard. They tick off each visit and take photos, and you get the album when you're back.</p>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-  <form method="post" action="{{ url_for('create_watch') }}">
+  <form class="box" method="post" action="{{ url_for('create_watch') }}">
     <label for="cat_name">Cat's name</label>
     <input id="cat_name" name="cat_name" maxlength="80" required autocomplete="off">
-    <label for="instructions">Care instructions</label>
-    <textarea id="instructions" name="instructions" rows="9" maxlength="10000" placeholder="Food, water, litter, medicine, hiding places, the vet's number">{{ instructions or '' }}</textarea>
-    <p class="hint">Anyone with the link can read and edit the page, so leave out door codes and the like.</p>
+    <input type="hidden" name="timezone" data-local-timezone>
     <button>Create the page</button>
   </form>
 </div>
