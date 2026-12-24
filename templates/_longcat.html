@@ -7,8 +7,11 @@
       <ellipse cx="60" cy="75" rx="21" ry="13" fill="#ffe9cf"/>
       <g class="eyes">
         <g fill="#d3e04a"><ellipse cx="40" cy="52" rx="11.5" ry="12"/><ellipse cx="80" cy="52" rx="11.5" ry="12"/></g>
-        <g class="slits" fill="#221726"><ellipse cx="40" cy="52" rx="2.8" ry="10.5"/><ellipse cx="80" cy="52" rx="2.8" ry="10.5"/></g>
-        <g class="saucers" fill="#221726"><ellipse cx="40" cy="52" rx="8.5" ry="9.5"/><ellipse cx="80" cy="52" rx="8.5" ry="9.5"/><g fill="#fff"><circle cx="43" cy="47.5" r="2.6"/><circle cx="83" cy="47.5" r="2.6"/></g></g>
+        <clipPath id="longcat-eyes"><ellipse cx="40" cy="52" rx="11.5" ry="12"/><ellipse cx="80" cy="52" rx="11.5" ry="12"/></clipPath>
+        <g clip-path="url(#longcat-eyes)">
+          <g class="slits pupils" fill="#221726"><ellipse cx="40" cy="52" rx="2.8" ry="10.5"/><ellipse cx="80" cy="52" rx="2.8" ry="10.5"/></g>
+          <g class="saucers pupils" fill="#221726"><ellipse cx="40" cy="52" rx="8.5" ry="9.5"/><ellipse cx="80" cy="52" rx="8.5" ry="9.5"/><g fill="#fff"><circle cx="43" cy="47.5" r="2.6"/><circle cx="83" cy="47.5" r="2.6"/></g></g>
+        </g>
       </g>
       <path fill="#e4455f" d="M55 65h10q2 0 .6 1.8L61.4 71q-1.4 1.4-2.8 0l-4.2-4.2Q53 65 55 65z"/>
       <path fill="none" stroke="#7a3a10" stroke-width="2" stroke-linecap="round" d="M60 72v3q-4 5-8 1M60 75q4 5 8 1"/>

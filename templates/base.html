@@ -16,6 +16,7 @@
   {% if watch %}<link rel="manifest" href="{{ url_for('manifest', watch=watch.token) }}">{% endif %}
 
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  <script type="module" src="{{ url_for('static', filename='longcat.js') }}"></script>
   {% block head %}{% endblock %}
 </head>
 <body>

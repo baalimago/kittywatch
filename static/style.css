@@ -62,6 +62,10 @@ a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness:
 .brand span { margin-bottom: calc(var(--cat) * .12); padding: .25rem .8rem .3rem; background: var(--cream); border-radius: 2rem; }
 .longcat-head { position: absolute; left: calc(var(--cat) * -.4); top: calc(var(--cat) * -.18); width: calc(var(--cat) * 1.75); height: auto; overflow: visible; }
 .saucers { opacity: 0; }
+/* longcat.js sets --look-x and --look-y, from -1 to 1. */
+.pupils { transform: translate(calc(var(--look-x, 0) * var(--reach-x)), calc(var(--look-y, 0) * var(--reach-y))); transition: transform .12s ease-out; }
+.slits { --reach-x: 7px; --reach-y: 4px; }
+.saucers { --reach-x: 3.5px; --reach-y: 3.5px; }
 .eyes { transform-origin: 60px 54px; animation: blink 6s infinite; }
 @media (prefers-color-scheme: dark) { .slits { opacity: 0; } .saucers { opacity: 1; } }
 @keyframes sway { from { transform: rotate(5deg); } to { transform: rotate(-4deg); } }
