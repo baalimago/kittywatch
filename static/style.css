@@ -50,16 +50,21 @@ a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness:
 .prose { white-space: pre-wrap; margin: 0; }
 
 /* ---- Longcat ---- */
-.longcat { position: relative; height: 4.5rem; margin-right: 1.75rem; background: var(--ginger) url(art/fur.svg) 0 0 / auto 100%; border-radius: 0 3.2rem 2rem 0; }
-.longcat::before { content: ""; position: absolute; left: 6.5rem; top: 100%; width: 4.75rem; aspect-ratio: 76 / 46; margin-top: -1px; background: url(art/legs.svg) 0 0 / 100% auto no-repeat; }
-.longcat::after { content: ""; position: absolute; right: -1.9rem; top: 1.5rem; width: 4rem; height: 10rem; background: url(art/tail.svg) 0 0 / 100% auto no-repeat; transform-origin: 40% 0; animation: sway 5s ease-in-out infinite alternate; pointer-events: none; }
-.brand { position: relative; display: inline-flex; align-items: center; height: 100%; padding-left: 7.4rem; color: var(--black); font: 400 1.75rem/1 var(--display); text-decoration: none; }
-.brand span { padding: .3rem .8rem .35rem; background: var(--cream); border-radius: 2rem; }
-.longcat-head { position: absolute; left: .4rem; top: .55rem; width: 6.9rem; height: auto; }
+/* --cat is the height of the body, and the head, legs and tail are sized by it. */
+.longcat { --cat: 3.9rem; position: relative; isolation: isolate; height: var(--cat); margin: 1.1rem calc(var(--cat) * .72) 0 calc(var(--cat) * .5);
+  /* The stripes stop short of the head and the tail. */
+  --plain: linear-gradient(var(--ginger) 0 0);
+  background: var(--plain) 0 0 / calc(var(--cat) * 1.25) 72% no-repeat, var(--plain) 100% 0 / calc(var(--cat) * .42) 72% no-repeat, url(art/longcat-fur.svg) 0 0 / calc(var(--cat) * .83) 100% round;
+  border-radius: calc(var(--cat) * .5); }
+.longcat::before { content: ""; position: absolute; left: calc(var(--cat) * 1.35); right: calc(var(--cat) * .2); top: 52%; height: var(--cat); background: url(art/longcat-front.svg) 0 0 / auto 100% no-repeat, url(art/longcat-back.svg) 100% 0 / auto 100% no-repeat; }
+.longcat::after { content: ""; position: absolute; z-index: -1; left: calc(100% - var(--cat) * .5); top: calc(var(--cat) * .12); width: calc(var(--cat) * 1.2); aspect-ratio: 90 / 150; background: url(art/longcat-tail.svg) 0 0 / contain no-repeat; transform-origin: 13% 9%; animation: sway 5s ease-in-out infinite alternate; pointer-events: none; }
+.brand { position: relative; display: inline-flex; align-items: center; height: 100%; padding-left: calc(var(--cat) * 1.5); color: var(--black); font: 400 1.6rem/1 var(--display); text-decoration: none; }
+.brand span { margin-bottom: calc(var(--cat) * .12); padding: .25rem .8rem .3rem; background: var(--cream); border-radius: 2rem; }
+.longcat-head { position: absolute; left: calc(var(--cat) * -.4); top: calc(var(--cat) * -.18); width: calc(var(--cat) * 1.75); height: auto; overflow: visible; }
 .saucers { opacity: 0; }
 .eyes { transform-origin: 60px 54px; animation: blink 6s infinite; }
 @media (prefers-color-scheme: dark) { .slits { opacity: 0; } .saucers { opacity: 1; } }
-@keyframes sway { from { transform: rotate(7deg); } to { transform: rotate(-9deg); } }
+@keyframes sway { from { transform: rotate(5deg); } to { transform: rotate(-4deg); } }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.06); } }
 
 /* ---- Name and mood ---- */
@@ -137,12 +142,10 @@ form > button, .actions { margin-top: 1.1rem; }
 .sill { height: 10.6rem; background: url(art/sill.svg) 50% 100% / 37.5rem auto repeat-x; }
 
 @media (max-width: 30rem) {
-  .longcat { height: 3.9rem; margin-right: 1.3rem; }
-  .longcat::before { left: 5.6rem; width: 4rem; }
-  .longcat::after { width: 3rem; height: 7.5rem; right: -1.45rem; }
-  .longcat-head { width: 6rem; left: .2rem; }
-  .brand { padding-left: 6.3rem; font-size: 1.45rem; }
+  .longcat { --cat: 3.3rem; }
+  .brand { font-size: 1.4rem; }
   .care, .box, .checkin { padding-inline: 1.15rem; }
   .sill { height: 7.1rem; background-size: 25rem auto; }
 }
+@media (max-width: 22rem) { .brand { font-size: 1.2rem; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
