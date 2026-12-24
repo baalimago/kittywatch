@@ -261,6 +261,7 @@ def unavailable():
     return render_template(
         "error.html",
         title="Kittywatch is napping",
+        art="cat-asleep",
         message="The database can't be reached right now. Try again in a minute.",
     ), 503
 

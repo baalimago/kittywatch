@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Kittywatch{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='cat.svg') }}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/bagel-fat-one-latin.woff2') }}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/familjen-grotesk-latin.woff2') }}">
+  <meta name="theme-color" content="#f0892b">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
-  <header class="bar">
-    <a href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='cat.svg') }}" alt="" width="28" height="28">Kittywatch</a>
-  </header>
+  {% include "_longcat.html" %}
   <main>{% block main %}{% endblock %}</main>
+  <footer class="sill" aria-hidden="true"></footer>
 </body>
 </html>

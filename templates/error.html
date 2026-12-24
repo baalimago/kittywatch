@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} · Kittywatch{% endblock %}
 {% block main %}
-<div class="narrow">
+<div class="narrow oops">
+  <img src="{{ url_for('static', filename='art/' ~ (art or 'empty-box') ~ '.svg') }}" alt="" width="320" height="220">
   <h1>{{ title }}</h1>
   <p class="lead">{{ message }}</p>
 </div>
