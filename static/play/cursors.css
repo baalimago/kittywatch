@@ -1,0 +1,10 @@
+/* Native cursors, so they stay as quick as the normal one. The PNGs are
+   rendered from the SVGs of the same name: Safari can't use SVG cursors. */
+html[data-cursor=paw] { cursor: url(paw.png) 2 2, auto; }
+html[data-cursor=paw] :is(a, button, label, select, summary, [type=checkbox], [type=radio], [type=file]) { cursor: url(paw-hover.png) 2 2, pointer; }
+html[data-cursor=laser], html[data-cursor=laser] :not(input, textarea) { cursor: url(laser.png) 16 16, crosshair; }
+@supports (cursor: image-set(url(paw.png) 1x) 2 2, auto) {
+  html[data-cursor=paw] { cursor: image-set(url(paw.png) 1x, url(paw@2x.png) 2x) 2 2, auto; }
+  html[data-cursor=paw] :is(a, button, label, select, summary, [type=checkbox], [type=radio], [type=file]) { cursor: image-set(url(paw-hover.png) 1x, url(paw-hover@2x.png) 2x) 2 2, pointer; }
+  html[data-cursor=laser], html[data-cursor=laser] :not(input, textarea) { cursor: image-set(url(laser.png) 1x, url(laser@2x.png) 2x) 16 16, crosshair; }
+}

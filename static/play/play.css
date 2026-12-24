@@ -1,0 +1,98 @@
+/* Styles inside the shadow root. Set these on :root to recolour everything:
+   --cat-fur, --cat-fur-dark, --cat-cream, --yarn. */
+:host { all: initial; }
+@media print { :host { display: none; } }
+.room { position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; pointer-events: none; contain: strict; }
+[hidden] { display: none !important; }
+
+/* Over the page while the cat has the cursor: hides it and swallows clicks. */
+.shield { position: absolute; inset: 0; cursor: none; pointer-events: auto; }
+
+.fur { fill: var(--cat-fur, #221726); }
+.cream { fill: var(--cat-cream, #ffe9cf); }
+.white { fill: #d3e04a; }
+.pink { fill: #f79fae; }
+.ink { fill: #221726; }
+@media (prefers-color-scheme: dark) { .pupils ellipse { rx: 3.2px; ry: 3.7px; } }
+.line { fill: none; stroke: var(--cat-whisker, #a58fb0); stroke-width: 1.3; stroke-linecap: round; }
+.stripe { fill: none; stroke: var(--cat-fur-dark, #46324f); stroke-width: 3.5; stroke-linecap: round; }
+.tail, .leg path { fill: none; stroke: var(--cat-fur, #221726); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.far path { stroke: var(--cat-fur-dark, #46324f); }
+
+.cat, .ball, .loot, .bubble, .dot { position: absolute; left: 0; top: 0; will-change: transform; }
+.cat { width: 120px; height: 96px; margin: -90px 0 0 -60px; }
+.cat svg { display: block; overflow: visible; }
+.shadow { position: absolute; left: 20px; bottom: 1px; width: 80px; height: 10px; border-radius: 50%; background: #0003; }
+.body { position: absolute; inset: 0; }
+.cat .sit, .cat[data-pose=sit] .side, .cat[data-pose=groom] .side { display: none; }
+.cat[data-pose=sit] .sit, .cat[data-pose=groom] .sit { display: inline; }
+.cat[data-pose=sleep] { visibility: hidden; }
+
+.leg, .tail, .trunk, .side, .head > g, .eyes, .wash { transform-box: view-box; }
+.back { transform-origin: 36px 58px; }
+.front { transform-origin: 86px 58px; }
+.side .tail { transform-origin: 26px 52px; }
+.sit .tail { transform-origin: 78px 84px; animation: swish 2.6s ease-in-out infinite alternate; }
+.head > g, .eyes { transform-box: fill-box; transform-origin: 50% 60%; }
+.blink { animation: blink 4.3s infinite; }
+
+[data-pose=walk] { --stride: .62s; --swing: 24deg; }
+[data-pose=run] { --stride: .3s; --swing: 46deg; }
+:is([data-pose=walk], [data-pose=run]) .leg { animation: stride var(--stride) ease-in-out infinite alternate; }
+:is([data-pose=walk], [data-pose=run]) :is(.far.back, .near.front) { animation-direction: alternate-reverse; }
+:is([data-pose=walk], [data-pose=run]) .side { animation: bob var(--stride) ease-in-out infinite alternate; }
+:is([data-pose=walk], [data-pose=run]) .side .tail { animation: swish var(--stride) ease-in-out infinite alternate; }
+
+[data-pose=crouch] .side { transform: translateY(9px); }
+[data-pose=crouch] .leg { transform: scaleY(.68); }
+[data-pose=crouch] :is(.trunk, .tail) { transform-origin: 80px 60px; animation: wiggle .16s ease-in-out infinite alternate; }
+[data-pose=leap] .front { transform: rotate(-66deg); }
+[data-pose=leap] .back { transform: rotate(58deg); }
+[data-pose=leap] .side { transform-origin: 60px 60px; transform: rotate(-6deg); }
+
+[data-pose=hold] .side { transform-origin: 90px 86px; animation: tussle .2s ease-in-out infinite alternate; }
+[data-pose=hold] .front { transform: rotate(-52deg) scaleY(.9); }
+[data-pose=hold] .back { animation: stride .14s linear infinite alternate; --swing: 30deg; }
+[data-pose=hold] .head > g { transform: translateY(7px); }
+
+.wash { display: none; fill: none; stroke: var(--cat-fur-dark, #46324f); stroke-width: 9; stroke-linecap: round; }
+[data-pose=groom] .wash { display: inline; transform-origin: 76px 62px; animation: wash .45s ease-in-out infinite alternate; }
+[data-pose=groom] .head > g { animation: lick .45s ease-in-out infinite alternate; }
+
+@keyframes stride { from { transform: rotate(calc(var(--swing) * -1)); } to { transform: rotate(var(--swing)); } }
+@keyframes bob { from { transform: translateY(1px); } to { transform: translateY(-3px); } }
+@keyframes swish { from { transform: rotate(-9deg); } to { transform: rotate(12deg); } }
+@keyframes wiggle { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+@keyframes tussle { from { transform: translateY(6px) rotate(-4deg); } to { transform: translateY(6px) rotate(7deg); } }
+@keyframes snatch { from { rotate: -14deg; } to { rotate: 16deg; } }
+@keyframes wash { from { transform: rotate(-150deg) scaleY(.8); } to { transform: rotate(-172deg) scaleY(1.050); } }
+@keyframes lick { from { transform: rotate(6deg); } to { transform: rotate(13deg) translateY(2px); } }
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+
+.loot { width: 32px; height: 32px; margin: -2px 0 0 -2px; transform-origin: 2px 2px; }
+.loot:not(.home) { scale: 1.4; animation: snatch .2s ease-in-out infinite alternate; }
+.loot.home { transition: transform .16s ease-in; }
+
+.bubble { width: max-content; max-width: 230px; padding: 8px 12px 10px; border-radius: 14px; background: #fff; color: #221726; font: 600 14px/1.3 system-ui, sans-serif; text-align: center; }
+.bubble small { display: block; font-weight: 400; }
+.meter { height: 8px; margin-top: 7px; border-radius: 4px; background: #eadfce; overflow: hidden; }
+.meter i { display: block; height: 100%; background: #d9405c; transform-origin: 0 0; transform: scaleX(0); }
+
+.yarn { fill: var(--yarn, #d9405c); }
+.strand { fill: none; stroke: #fff9; stroke-width: 1.7; stroke-linecap: round; }
+.ball svg { display: block; }
+.tails { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tails path { fill: none; stroke: var(--yarn, #d9405c); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ball:nth-of-type(even), .tails path:nth-child(even) { --yarn: var(--yarn-2, #3f8fb5); }
+
+.dot { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
+
+.bed { position: absolute; right: max(8px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom)); padding: 0; border: 0; background: none; pointer-events: auto; opacity: .85; border-radius: 12px; }
+.bed:hover, .bed:focus-visible { opacity: 1; }
+.bed:focus-visible { outline: 3px solid #d9405c; outline-offset: 2px; }
+.bed svg { display: block; width: 60px; height: 50px; }
+.bed-in { fill: #6b3a2a; }
+.bed-out { fill: #a65a3f; }
+.bed-paw { fill: #f3c9a5; }
+.bed text { font: 700 11px system-ui, sans-serif; fill: #8a7a66; }
+.bed:not([aria-pressed=true]) .sleeper { display: none; }
