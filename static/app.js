@@ -1,17 +1,7 @@
-const localToday = new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD
+// Shared by every page.
 
-// The server only knows UTC, so "today" is settled here, in the guard's time zone.
-const day = document.querySelector("#day[data-today]");
-if (day) day.value = localToday;
-
-const status = document.querySelector("#status");
-if (status) {
-  if (status.dataset.day === localToday) {
-    status.textContent = `Checked in today by ${status.dataset.guard}`;
-    status.classList.add("ok");
-  } else if (status.dataset.day) {
-    status.textContent = `No check-in yet today. ${status.textContent.trim()}`;
-  }
+for (const input of document.querySelectorAll("[data-local-timezone]")) {
+  input.value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
 
 const guard = document.querySelector("#guard_name");
@@ -24,16 +14,21 @@ if (guard) {
   }
 }
 
-const copy = document.querySelector("#copy");
-if (copy && navigator.clipboard) {
-  copy.hidden = false;
-  copy.addEventListener("click", async () => {
+for (const button of document.querySelectorAll("[data-share]")) {
+  const { share: url, shareTitle: title } = button.dataset;
+  const label = button.textContent;
+  const phone = matchMedia("(pointer: coarse)").matches && navigator.share;
+  if (!phone && !navigator.clipboard) continue;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(location.href.split("#")[0]);
-      copy.textContent = "Link copied";
-    } catch {
-      copy.textContent = "Copy it from the address bar";
+      if (phone) return await navigator.share({ title, url });
+      await navigator.clipboard.writeText(url);
+      button.textContent = "Link copied";
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      button.textContent = "Couldn't copy";
     }
-    setTimeout(() => (copy.textContent = "Copy link"), 2500);
+    setTimeout(() => (button.textContent = label), 2500);
   });
 }

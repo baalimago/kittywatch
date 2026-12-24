@@ -1,18 +1,160 @@
 {% extends "base.html" %}
-{% block title %}Edit {{ watch.cat_name }} · Kittywatch{% endblock %}
+{% block title %}Set up {{ watch.cat_name }} · Kittywatch{% endblock %}
+{% block head %}
+  <script src="{{ url_for('static', filename='setup.js') }}" defer></script>
+{% endblock %}
+
+{% macro time_row(n, time={}) %}
+<div class="row time-row">
+  <input type="hidden" name="time_row" value="{{ n }}">
+  <input type="hidden" name="time-{{ n }}-id" value="{{ time.id or '' }}">
+  <div>
+    <label for="time-{{ n }}-at">Time</label>
+    <input id="time-{{ n }}-at" name="time-{{ n }}-at" type="time" value="{{ time['at'].strftime('%H:%M') if time else '' }}">
+  </div>
+  <div>
+    <label for="time-{{ n }}-label">What for</label>
+    <input id="time-{{ n }}-label" name="time-{{ n }}-label" maxlength="120" placeholder="Breakfast" value="{{ time.label or '' }}">
+  </div>
+  <button type="button" class="quiet" data-remove-row>Remove</button>
+</div>
+{% endmacro %}
+
+{% macro task_row(n, task={}) %}
+<div class="row task-row">
+  <input type="hidden" name="task_row" value="{{ n }}">
+  <input type="hidden" name="task-{{ n }}-id" value="{{ task.id or '' }}">
+  <div>
+    <label for="task-{{ n }}-title">What to do</label>
+    <input id="task-{{ n }}-title" name="task-{{ n }}-title" maxlength="120" placeholder="Brush the fur" value="{{ task.title or '' }}">
+  </div>
+  <div>
+    <label for="task-{{ n }}-kind">Type</label>
+    <select id="task-{{ n }}-kind" name="task-{{ n }}-kind">
+      {% for value, name in kinds.items() %}<option value="{{ value }}" {% if value == (task.kind or 'other') %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="task-{{ n }}-repeats">When</label>
+    <select id="task-{{ n }}-repeats" name="task-{{ n }}-repeats" data-repeats>
+      {% for value, name in (('visit', 'At every visit'), ('weekly', 'Once a day, on'), ('date', 'Once, on a date')) %}<option value="{{ value }}" {% if value == (task.repeats or 'visit') %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <fieldset class="weekdays" data-when="weekly">
+    <legend>Days</legend>
+    {% for name in weekdays %}
+    <label class="weekday"><input type="checkbox" name="task-{{ n }}-weekdays" value="{{ loop.index }}" {% if loop.index in (task.weekdays or []) %}checked{% endif %}><span>{{ name }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <div data-when="date">
+    <label for="task-{{ n }}-date">Date</label>
+    <input id="task-{{ n }}-date" name="task-{{ n }}-date" type="date" value="{{ task.on_date or '' }}">
+  </div>
+  <div class="wide">
+    <label for="task-{{ n }}-details">Details</label>
+    <input id="task-{{ n }}-details" name="task-{{ n }}-details" maxlength="2000" value="{{ task.details or '' }}">
+  </div>
+  <button type="button" class="quiet" data-remove-row>Remove</button>
+</div>
+{% endmacro %}
+
 {% block main %}
-<div class="narrow">
-  <h1>Edit {{ watch.cat_name }}'s page</h1>
+<div class="setup">
+  <h1>Set up {{ watch.cat_name }}'s page</h1>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-  <form method="post" action="{{ url_for('edit_watch', watch=watch.id) }}">
-    <label for="cat_name">Cat's name</label>
-    <input id="cat_name" name="cat_name" maxlength="80" required autocomplete="off" value="{{ watch.cat_name }}">
-    <label for="instructions">Care instructions</label>
-    <textarea id="instructions" name="instructions" rows="14" maxlength="10000">{{ watch.instructions }}</textarea>
+
+  <section class="links">
+    <h2>Links</h2>
+    {% if watch.id == watch.token %}
+    <p>This page has one link, and anyone who has it can also change the setup.</p>
+    {% else %}
+    <p>You're on the owner's link. Bookmark it or install the app, because it's the only way back to this setup, and keep it to yourself.</p>
+    {% endif %}
+    <label for="guard-link">Link for your cat guard</label>
+    <div class="link-row">
+      <input id="guard-link" readonly value="{{ url_for('home', watch=watch.id, _external=True) }}">
+      <button type="button" data-share="{{ url_for('home', watch=watch.id, _external=True) }}" data-share-title="Look after {{ watch.cat_name }}" hidden>Share</button>
+    </div>
+    <p class="hint">Whoever has it can read the instructions, check in and see the photos. Ask your guard to install Kittywatch from there, so they get a reminder for each visit.</p>
+  </section>
+
+  <form method="post" action="{{ url_for('edit_watch', watch=watch.token) }}">
+    <section>
+      <h2>Cat and dates</h2>
+      <label for="cat_name">Cat's name</label>
+      <input id="cat_name" name="cat_name" maxlength="80" required autocomplete="off" value="{{ draft.cat_name }}">
+      <div class="pair">
+        <div>
+          <label for="starts_on">First day away</label>
+          <input id="starts_on" name="starts_on" type="date" value="{{ draft.stay.starts_on or '' if draft.stay else '' }}">
+        </div>
+        <div>
+          <label for="ends_on">Last day away</label>
+          <input id="ends_on" name="ends_on" type="date" value="{{ draft.stay.ends_on or '' if draft.stay else '' }}">
+        </div>
+      </div>
+      <label for="timezone">Time zone where {{ watch.cat_name }} lives</label>
+      <input id="timezone" name="timezone" maxlength="64" required autocomplete="off" list="timezones" value="{{ draft.timezone }}">
+      <datalist id="timezones"></datalist>
+    </section>
+
+    <section>
+      <h2>Visits each day</h2>
+      <div data-rows="time">
+        {% for time in draft.times %}{{ time_row(loop.index, time) }}{% endfor %}
+        {% if not draft.times %}{{ time_row(1) }}{% endif %}
+      </div>
+      <button type="button" class="quiet" data-add-row="time" hidden>Add a visit</button>
+      <template data-template="time">{{ time_row('NEW') }}</template>
+    </section>
+
+    <section>
+      <h2>Things to do</h2>
+      <div data-rows="task">
+        {% for task in draft.tasks %}{{ task_row(loop.index, task) }}{% endfor %}
+      </div>
+      <button type="button" class="quiet" data-add-row="task" hidden>Add something to do</button>
+      <template data-template="task">{{ task_row('NEW') }}</template>
+    </section>
+
+    <section>
+      <h2>Care instructions</h2>
+      {% for name, label, hint in (
+        ('food', 'How much food', 'Half a tin and a handful of dry food'),
+        ('food_place', 'Where to find it', 'Tins in the cupboard left of the sink'),
+        ('meal_prep', 'Meal prep', 'Mix in a spoon of warm water'),
+        ('instructions', 'Good to know', "Medicine, hiding places, the vet's number")) %}
+      <label for="{{ name }}">{{ label }}</label>
+      <textarea id="{{ name }}" name="{{ name }}" rows="3" maxlength="10000" placeholder="{{ hint }}">{{ draft[name] }}</textarea>
+      {% endfor %}
+      <p class="hint">Leave out door codes and the like, since links can get forwarded.</p>
+    </section>
+
     <div class="actions">
-      <button>Save changes</button>
-      <a href="{{ url_for('home', watch=watch.id) }}">Cancel</a>
+      <button>Save</button>
+      <a href="{{ url_for('home', watch=watch.token) }}">Cancel</a>
     </div>
   </form>
+
+  {% if past_stays %}
+  <section>
+    <h2>Past albums</h2>
+    <ul>
+      {% for stay in past_stays %}
+      <li><a href="{{ url_for('album', watch=watch.token, stay=stay.id) }}">{{ stay.starts_on.strftime('%-d %b %Y') }} to {{ stay.ends_on.strftime('%-d %b %Y') }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <details class="danger">
+    <summary>Delete this page</summary>
+    <form method="post" action="{{ url_for('delete_watch', watch=watch.token) }}">
+      <p>This deletes the plan, the log and every photo, for you and your guards. It can't be undone.</p>
+      <label for="confirm_name">Type {{ watch.cat_name }} to confirm</label>
+      <input id="confirm_name" name="confirm_name" required autocomplete="off">
+      <button>Delete everything</button>
+    </form>
+  </details>
 </div>
 {% endblock %}

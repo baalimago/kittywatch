@@ -1,0 +1,62 @@
+/* Layout for the visits, setup, photos and album. Colours and type are in style.css. */
+
+[hidden] { display: none !important; }
+select { width: 100%; min-height: 2.85rem; margin-bottom: 1rem; padding: .6rem .7rem; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: .5rem; }
+
+.today, .notify { margin-bottom: 1.25rem; }
+.visits { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.visit { display: grid; grid-template-columns: 4rem 1fr auto; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+.visit time { font-variant-numeric: tabular-nums; font-weight: 600; }
+.visit.later, .visit.done { color: var(--soft); }
+.visit.late .visit-state { color: var(--error); font-weight: 600; }
+.album-ready { display: grid; margin-bottom: 1.25rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--card); }
+.care h3 { margin-top: 1rem; }
+.already { color: var(--soft); }
+
+.photo-picker { margin-bottom: 1rem; }
+.photo-add { display: inline-block; padding: .65rem 1.2rem; border: 1px solid var(--accent); border-radius: .5rem; color: var(--accent); cursor: pointer; }
+#photo-files { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; }
+#photo-files:focus-visible + .photo-tray, .photo-picker:has(#photo-files:focus-visible) .photo-add { outline: 3px solid var(--accent); outline-offset: 2px; }
+.photo-tray, .gallery { list-style: none; margin: .75rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: .75rem; }
+.photo-tray li { display: grid; gap: .25rem; align-content: start; }
+.photo-tray img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .5rem; background: var(--line); }
+.photo-tray .uploading img { opacity: .5; }
+.photo-tray .failed img { outline: 3px solid var(--error); }
+.photos { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.photos img { display: block; width: auto; height: 8rem; max-width: 100%; object-fit: cover; border-radius: .5rem; }
+.remove { margin-top: .25rem; font-size: .92rem; }
+.remove form { margin-top: .5rem; }
+
+.setup { max-width: 46rem; }
+.setup section { margin-bottom: 2.5rem; }
+.link-row { display: flex; gap: .75rem; align-items: start; }
+.link-row input { flex: 1; min-width: 0; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 1rem; align-items: end; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.row .wide, .row .weekdays { grid-column: 1 / -1; }
+.row > button { justify-self: start; }
+.weekday { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.5rem; margin-right: .9rem; font-weight: 400; }
+
+.gallery { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); margin: 1.5rem 0; }
+.gallery img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: .5rem; }
+
+.show { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; color: #fff; }
+.stage { position: absolute; inset: 0; overflow: hidden; }
+.slide { position: absolute; inset: 0; display: grid; place-content: center; opacity: 0; transition: opacity 1s; text-align: center; }
+.slide.current { opacity: 1; }
+.slide img { width: 100vw; height: 100dvh; object-fit: contain; }
+.show-name { font-size: clamp(2.5rem, 12vw, 6rem); line-height: 1.1; }
+.caption { position: absolute; inset: auto 0 5.5rem; margin: 0; padding: 0 1.25rem; text-align: center; text-shadow: 0 1px 4px #000; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.show progress { position: absolute; inset: auto 0 0; width: 100%; height: .3rem; }
+.controls { position: absolute; inset: auto 0 1.25rem; display: flex; justify-content: center; gap: .5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .photo-slide.current img { animation: drift-0 8s ease-out both; }
+  .drift-1.current img { animation-name: drift-1; }
+  .drift-2.current img { animation-name: drift-2; }
+  .drift-3.current img { animation-name: drift-3; }
+  .paused .slide img { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+@keyframes drift-0 { to { transform: scale(1.08); } }
+@keyframes drift-1 { from { transform: scale(1.08); } }
+@keyframes drift-2 { from { transform: scale(1.06) translateX(1.5%); } to { transform: scale(1.06) translateX(-1.5%); } }
+@keyframes drift-3 { from { transform: scale(1.06) translateY(-1.5%); } to { transform: scale(1.06) translateY(1.5%); } }
