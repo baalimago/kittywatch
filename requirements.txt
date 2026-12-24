@@ -3,3 +3,7 @@ uvicorn==0.38.0
 # A range, not an exact pin: Wasmer only has the versions that its own index
 # builds for WASIX, and old ones disappear from it.
 psycopg[binary]>=3.2,<4
+pillow>=11,<13
+cryptography>=45,<51
+certifi
+tzdata
