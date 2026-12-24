@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script type="module" src="{{ url_for('static', filename='play/play.js') }}"></script>
   <title>{% block title %}Kittywatch{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='cat.svg') }}">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/bagel-fat-one-latin.woff2') }}">
