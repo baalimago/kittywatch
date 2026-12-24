@@ -93,7 +93,7 @@ function start() {
       || Boolean(document.fullscreenElement)
       || Boolean(focused?.closest("form, [contenteditable]"))
       || Boolean(mouse?.over?.closest("form"))
-      || document.querySelector("dialog[open], [data-cat-nap]") !== null;
+      || [...document.querySelectorAll("dialog[open], [data-cat-nap]")].some((el) => el.getClientRects().length > 0);
   }
 
   function world(now) {

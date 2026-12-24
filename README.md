@@ -28,7 +28,7 @@ python -m pytest          # adds rows to the same database
 
 - `cat.js` decides what the cat does. How hard it is to escape is set by `RULES` at the top. Test it with `node --test tests/cat.test.mjs`.
 - `yarn.js` moves the yarn, `art.js` and `play.css` draw everything, and `play.js` ties it to the browser.
-- The cat never hunts while the pointer or the focus is in a form, a dialog is open, or any element has a `data-cat-nap` attribute. Add that attribute to anything else that must not be interrupted.
+- The cat never hunts while the pointer or the focus is in a form, a dialog is open, or an element with a `data-cat-nap` attribute is showing. Add that attribute to anything else that must not be interrupted.
 - The bed in the corner turns it all off, and the browser remembers that. It starts off for people who ask for reduced motion.
 
 ## Deploy to Wasmer
