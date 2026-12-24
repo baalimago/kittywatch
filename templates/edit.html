@@ -78,7 +78,7 @@
     <p class="hint">Whoever has it can read the instructions, check in and see the photos. Ask your guard to install Kittywatch from there, so they get a reminder for each visit.</p>
   </section>
 
-  <form method="post" action="{{ url_for('edit_watch', watch=watch.token) }}">
+  <form class="box" method="post" action="{{ url_for('edit_watch', watch=watch.token) }}">
     <section>
       <h2>Cat and dates</h2>
       <label for="cat_name">Cat's name</label>

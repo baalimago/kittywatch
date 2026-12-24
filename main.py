@@ -446,7 +446,7 @@ def manifest():
     response = jsonify(
         name=f"{watch['cat_name']} · Kittywatch", short_name=watch["cat_name"], id=start,
         start_url=start, scope="/", display="standalone",
-        background_color="#eef3ef", theme_color="#1f6b57", icons=icons,
+        background_color="#f7b7bf", theme_color="#f0892b", icons=icons,
     )
     response.mimetype = "application/manifest+json"
     return response
@@ -557,8 +557,8 @@ def set_headers(response):
     return response
 
 
-def show_error(status, title, message):
-    return render_template("error.html", title=title, message=message), status
+def show_error(status, title, message, art="empty-box"):
+    return render_template("error.html", title=title, message=message, art=art), status
 
 
 @app.errorhandler(404)
@@ -596,7 +596,7 @@ def storage_down(error):
 
 def unavailable():
     return show_error(503, "Kittywatch is napping",
-                      "Something we need can't be reached right now. Try again in a minute.")
+                      "Something we need can't be reached right now. Try again in a minute.", art="cat-asleep")
 
 
 if __name__ == "__main__":
