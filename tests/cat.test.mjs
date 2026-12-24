@@ -36,6 +36,12 @@ test("never hunts while someone is busy", () => {
   assert.deepEqual(play(newCat(), 120, world({ target: mouse, busy: true })), []);
 });
 
+test("gets out of the way of a form", () => {
+  const cat = new Cat({ x: 500, y: 400 });
+  play(cat, 10, world({ target: mouse, busy: true }));
+  assert.deepEqual([cat.x, cat.pose], [0, "sit"]);
+});
+
 test("misses a pointer that jumps away during the pounce", () => {
   const dodge = (cat) => world({ target: cat.state === "leap" ? { ...mouse, x: 900 } : mouse });
   const events = play(newCat(), 15, dodge).map(([event]) => event);

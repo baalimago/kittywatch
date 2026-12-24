@@ -103,8 +103,13 @@ export class Cat {
     if (this.now < this.until && (onFloor || !world.busy)) return;
     this.pose = "sit";
     const roll = this.random();
-    if (!onFloor || roll < 0.2) this.stroll(this.random() * world.width, this.floor(world), 150);
-    else if (world.busy || roll < 0.45) {
+    if (world.busy) {
+      // Out of the way: half hidden behind the nearest side of the window.
+      const side = this.x < world.width / 2 ? 0 : world.width;
+      if (this.x === side && onFloor) this.until = this.now + 3;
+      else this.stroll(side, this.floor(world), 380);
+    } else if (!onFloor || roll < 0.2) this.stroll(this.random() * world.width, this.floor(world), 150);
+    else if (roll < 0.45) {
       this.pose = roll < 0.35 ? "groom" : "sit";
       this.until = this.now + this.between([3, 7]);
     } else if (roll < 0.75 && world.yarn.length) {
