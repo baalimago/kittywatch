@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Kittywatch{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='cat.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <a href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='cat.svg') }}" alt="" width="28" height="28">Kittywatch</a>
+  </header>
+  <main>{% block main %}{% endblock %}</main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+flask==3.1.2
+uvicorn==0.38.0
+# Listed separately because Wasmer's build drops extras such as psycopg[binary].
+# 3.2.9 is the version that its WASIX package index has for both.
+psycopg==3.2.9
+psycopg-binary==3.2.9

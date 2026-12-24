@@ -1,0 +1,12 @@
+# Wasmer Edge configuration: https://docs.wasmer.io/edge/configuration
+# The app's name and owner are left out, so they come from the app that you
+# connect this repository to.
+kind: wasmer.io/App.v0
+package: .
+capabilities:
+  database:
+    engine: postgres
+locality:
+  regions:
+    # Currently the only region with managed databases.
+    - fr-roub1
