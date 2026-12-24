@@ -543,8 +543,14 @@ def set_headers(response):
     # The link is the only key to a cat's page: keep it out of caches,
     # search engines and the Referer header.
     if request.endpoint == "static":
-        response.headers["Cache-Control"] = (
-            "public, max-age=31536000, immutable" if "v" in request.args else "no-cache")
+        folder = request.view_args["filename"].partition("/")[0]
+        if "v" in request.args or folder == "fonts":
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        elif folder == "art":
+            # style.css links to these without a version, so changes take a day to show.
+            response.headers["Cache-Control"] = "public, max-age=86400"
+        else:
+            response.headers["Cache-Control"] = "no-cache"
     elif response.status_code != 200 or request.endpoint != "photo":
         response.headers["Cache-Control"] = "no-store"
     response.headers["Referrer-Policy"] = "no-referrer"

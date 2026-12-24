@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Kittywatch{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='cat.svg') }}">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/bagel-fat-one-latin.woff2') }}">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/familjen-grotesk-latin.woff2') }}">
+  {# v=none: a preload only counts if its address is the one that style.css asks for. #}
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/bagel-fat-one-latin.woff2', v=none) }}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/familjen-grotesk-latin.woff2', v=none) }}">
   <meta name="theme-color" content="#f0892b">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='features.css') }}">
