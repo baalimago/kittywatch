@@ -41,10 +41,14 @@
 
 /* ---- Photos ---- */
 .photo-picker { position: relative; margin-bottom: 1.1rem; }
+.photo-buttons { display: grid; gap: .7rem; }
+.photo-buttons > div { position: relative; }
+/* Computers ignore the request for the camera and would open a second file dialog. */
+@media not (pointer: coarse) { .photo-camera { display: none; } }
 .photo-add { display: block; margin: 0; padding: .9rem 1rem; font: 400 1.2rem/1.2 var(--display); color: var(--ink); border: 3px dashed var(--ink); border-radius: 1.1rem; text-align: center; cursor: pointer; }
 .photo-add:hover { background: rgb(255 244 226 / .14); }
-#photo-files { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; }
-.photo-picker:has(#photo-files:focus-visible) .photo-add { outline: 3px solid var(--eye); outline-offset: 3px; }
+.photo-buttons input { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; }
+.photo-buttons input:focus-visible + .photo-add { outline: 3px solid var(--eye); outline-offset: 3px; }
 .photo-tray, .gallery { list-style: none; margin: .9rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: .9rem; }
 .photo-tray:empty { display: none; }
 .photo-tray li { display: grid; gap: .2rem; align-content: start; }

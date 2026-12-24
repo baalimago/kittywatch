@@ -127,8 +127,16 @@
       </fieldset>
       {% endif %}
       <div class="photo-picker" id="photo-picker" data-upload="{{ url_for('upload_photo', watch=watch.token) }}" hidden>
-        <label class="photo-add" for="photo-files">Add photos of {{ watch.cat_name }}</label>
-        <input id="photo-files" type="file" accept="image/*" multiple>
+        <div class="photo-buttons">
+          <div class="photo-camera">
+            <input id="photo-camera" type="file" accept="image/*" capture="environment">
+            <label class="photo-add" for="photo-camera">Take a photo</label>
+          </div>
+          <div>
+            <input id="photo-files" type="file" accept="image/*" multiple>
+            <label class="photo-add" for="photo-files">Add photos of {{ watch.cat_name }}</label>
+          </div>
+        </div>
         <ul class="photo-tray">
           {% for photo in form_photos %}
           <li data-photo="{{ photo.id }}"><img src="{{ url_for('photo', photo_id=photo.id, variant='thumb', watch=watch.token) }}" alt=""><input type="hidden" name="photo" value="{{ photo.id }}"><button type="button" class="quiet" aria-label="Remove this photo">Remove</button></li>

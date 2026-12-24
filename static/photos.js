@@ -6,7 +6,7 @@ const MAX_PHOTOS = 30;
 const AT_ONCE = 3;
 
 const picker = document.querySelector("#photo-picker");
-const files = picker.querySelector("input[type=file]");
+const inputs = picker.querySelectorAll("input[type=file]"); // The camera and the library.
 const tray = picker.querySelector(".photo-tray");
 const status = picker.querySelector("[role=status]");
 const form = picker.closest("form");
@@ -91,9 +91,9 @@ function discard(item) {
   fetch(url, { method: "POST", headers: { Accept: "application/json" } }).catch(() => {});
 }
 
-files.addEventListener("change", () => {
+function add(input) {
   const room = MAX_PHOTOS - tray.children.length;
-  for (const file of [...files.files].slice(0, room)) {
+  for (const file of [...input.files].slice(0, room)) {
     const item = document.createElement("li");
     item.className = "uploading";
     const image = new Image();
@@ -105,9 +105,11 @@ files.addEventListener("change", () => {
     tray.append(item);
     waiting.push([item, file]);
   }
-  files.value = "";
+  input.value = "";
   work();
-});
+}
+
+for (const input of inputs) input.addEventListener("change", () => add(input));
 
 tray.addEventListener("click", (event) => {
   const item = event.target.closest("button")?.closest("li");
