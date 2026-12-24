@@ -1,30 +1,96 @@
 {% extends "base.html" %}
 {% block title %}{{ watch.cat_name }} · Kittywatch{% endblock %}
+{% block head %}
+  <script src="{{ url_for('static', filename='photos.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='notify.js') }}" defer></script>
+{% endblock %}
+
+{% macro task_box(task) %}
+<label class="tick"><input type="checkbox" name="task" value="{{ task.id }}" data-kind="{{ task.kind }}" {% if task.id|string in form_tasks %}checked{% endif %}><span>{{ task.title }}{% if task.details %} <small>{{ task.details }}</small>{% endif %}</span></label>
+{% endmacro %}
+
+{% macro visit_name(visit) %}{{ visit.at.strftime('%H:%M') }}{% if visit.label %} {{ visit.label }}{% endif %}{% endmacro %}
+
 {% block main %}
 <div class="title">
   <div>
     <h1>{{ watch.cat_name }}</h1>
-    <p class="status" id="status" {% if latest %}data-day="{{ latest.day }}" data-guard="{{ latest.guard_name }}"{% endif %}>
-      {%- if latest %}Last check-in {{ latest.day.strftime('%-d %B') }} by {{ latest.guard_name }}{% else %}No check-ins yet{% endif -%}
+    <p class="status {% if latest and latest.day == today %}ok{% endif %}" id="status">
+      {%- if latest and latest.day == today %}Checked in today by {{ latest.guard_name }}
+      {%- elif latest %}Last check-in {{ latest.day.strftime('%-d %B') }} by {{ latest.guard_name }}
+      {%- else %}No check-ins yet{% endif -%}
     </p>
   </div>
-  <button type="button" class="quiet" id="copy" hidden>Copy link</button>
+  {% if watch.is_owner %}
+  <button type="button" class="quiet" data-share="{{ url_for('home', watch=watch.id, _external=True) }}" data-share-title="Look after {{ watch.cat_name }}" hidden>Share the guard link</button>
+  {% endif %}
 </div>
+
+{% for past in albums %}
+<a class="album-ready" href="{{ url_for('album', watch=watch.token, stay=past.id) }}"><strong>{{ watch.cat_name }}'s album is ready</strong> <span>{{ past.starts_on.strftime('%-d %b') }} to {{ past.ends_on.strftime('%-d %b') }}. Play the slideshow</span></a>
+{% endfor %}
+
+<section class="today" id="today">
+  <div class="head">
+    <h2>Today</h2>
+    {% if watch.is_owner %}<a href="{{ url_for('edit_watch', watch=watch.token) }}">Change the plan</a>{% endif %}
+  </div>
+  <p class="stay">
+    {%- if not stay %}{% if watch.is_owner %}No days planned. Add the days you're away and the visit times.{% else %}No days planned right now.{% endif %}
+    {%- elif stay.starts_on > today %}The first visit day is {{ stay.starts_on.strftime('%A %-d %B') }}.
+    {%- else %}Day {{ (today - stay.starts_on).days + 1 }} of {{ (stay.ends_on - stay.starts_on).days + 1 }}, until {{ stay.ends_on.strftime('%A %-d %B') }}.
+    {%- endif -%}
+  </p>
+  {% if stay and stay.starts_on <= today and agenda.visits %}
+  <ol class="visits">
+    {% for visit in agenda.visits %}
+    <li class="visit is-{{ visit.state }}">
+      <time datetime="{{ visit.at.strftime('%H:%M') }}">{{ visit.at.strftime('%H:%M') }}</time>
+      <span class="visit-label">{{ visit.label or 'Visit' }}</span>
+      <span class="visit-state">
+        {%- if visit.checkin %}Done by {{ visit.checkin.guard_name }}
+        {%- elif visit.state == 'late' %}Late
+        {%- elif visit.state == 'due' %}Time to go
+        {%- else %}Later today{% endif -%}
+      </span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+</section>
+
+<section class="notify" id="notify" data-push-key="{{ push_key }}" data-owner="{{ watch.is_owner|tojson }}" hidden>
+  <h2>{% if watch.is_owner %}Hear how {{ watch.cat_name }} is doing{% else %}Never miss a visit{% endif %}</h2>
+  <p>{% if watch.is_owner %}Get a notification after each check-in, and if a visit is over an hour late.
+     {%- else %}Get a notification when it's time to go and see {{ watch.cat_name }}.{% endif %}</p>
+  <p data-notify="ios" hidden>On an iPhone or iPad this needs the app: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>, and open Kittywatch from there.</p>
+  <p data-notify="denied" hidden>Notifications are blocked for this site. Allow them in your browser's settings, then reload.</p>
+  <p class="error" data-notify="error" role="alert" hidden>That didn't work. Try again in a moment.</p>
+  <div class="actions">
+    <button type="button" data-notify="install" hidden>Install the app</button>
+    <button type="button" data-notify="on" hidden>Turn on notifications</button>
+    <button type="button" class="quiet" data-notify="off" hidden>Turn off notifications</button>
+  </div>
+</section>
 
 <div class="columns">
   <section class="care">
     <div class="head">
       <h2>Care instructions</h2>
-      <a href="{{ url_for('edit_watch', watch=watch.id) }}">Edit</a>
+      {% if watch.is_owner %}<a href="{{ url_for('edit_watch', watch=watch.token) }}">Edit</a>{% endif %}
     </div>
-    {% if watch.instructions %}<div class="prose">{{ watch.instructions }}</div>
-    {% else %}<p class="hint">Nothing written yet.</p>{% endif %}
+    {% for title, text in (('How much food', watch.food), ('Where to find it', watch.food_place), ('Meal prep', watch.meal_prep), ('Good to know', watch.instructions)) if text %}
+    <h3>{{ title }}</h3>
+    <div class="prose">{{ text }}</div>
+    {% else %}
+    <p class="hint">Nothing written yet.</p>
+    {% endfor %}
   </section>
 
-  <section class="checkin">
+  <section class="checkin" id="checkin">
     <h2>Check in</h2>
     {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-    <form method="post" action="{{ url_for('check_in', watch=watch.id) }}">
+    <form method="post" action="{{ url_for('check_in', watch=watch.token) }}">
       <div class="pair">
         <div>
           <label for="guard_name">Your name</label>
@@ -32,15 +98,44 @@
         </div>
         <div>
           <label for="day">Day</label>
-          <input id="day" name="day" type="date" required value="{{ form.get('day') or today }}" {% if not form %}data-today{% endif %}>
+          <input id="day" name="day" type="date" required max="{{ today }}" value="{{ form.get('day') or today }}">
         </div>
       </div>
+      {% if agenda.visits %}
+      {% set chosen = form.get('visit') if form else (agenda.next_visit.id|string if agenda.next_visit else '') %}
+      <label for="visit">Which visit?</label>
+      <select id="visit" name="visit">
+        {% for visit in agenda.visits %}
+        <option value="{{ visit.id }}" {% if visit.id|string == chosen %}selected{% endif %}>{{ visit_name(visit) }}{% if visit.checkin %} (done){% endif %}</option>
+        {% endfor %}
+        <option value="" {% if not chosen %}selected{% endif %}>An extra visit</option>
+      </select>
+      {% endif %}
+      {% if agenda.each_visit %}
       <fieldset>
         <legend>What did you do?</legend>
-        {% for key, label in tasks.items() %}
-        <label class="tick"><input type="checkbox" name="{{ key }}" {% if key in form %}checked{% endif %}><span>{{ label }}</span></label>
+        {% for task in agenda.each_visit %}{{ task_box(task) }}{% endfor %}
+      </fieldset>
+      {% endif %}
+      {% if agenda.today_only %}
+      <fieldset class="special">
+        <legend>Also today</legend>
+        {% for task in agenda.today_only %}
+        {% if task.checkin %}<p class="already"><span>{{ task.title }}</span> <small>Done by {{ task.checkin.guard_name }}</small></p>
+        {% else %}{{ task_box(task) }}{% endif %}
         {% endfor %}
       </fieldset>
+      {% endif %}
+      <div class="photo-picker" id="photo-picker" data-upload="{{ url_for('upload_photo', watch=watch.token) }}" hidden>
+        <label class="photo-add" for="photo-files">Add photos of {{ watch.cat_name }}</label>
+        <input id="photo-files" type="file" accept="image/*" multiple>
+        <ul class="photo-tray">
+          {% for photo in form_photos %}
+          <li data-photo="{{ photo.id }}"><img src="{{ url_for('photo', photo_id=photo.id, variant='thumb', watch=watch.token) }}" alt=""><input type="hidden" name="photo" value="{{ photo.id }}"><button type="button" class="quiet" aria-label="Remove this photo">Remove</button></li>
+          {% endfor %}
+        </ul>
+        <p class="hint" role="status"></p>
+      </div>
       <label for="note">Note</label>
       <textarea id="note" name="note" rows="3" maxlength="2000" placeholder="How was {{ watch.cat_name }} today?">{{ form.get('note', '') }}</textarea>
       <button>Check in</button>
@@ -57,8 +152,23 @@
       {% for c in checkins %}
       <li>
         <p><strong>{{ c.guard_name }}</strong>
-        {% for key, label in tasks.items() if c[key] %}<span class="done">{{ label }}</span>{% endfor %}</p>
+        {% if c.visit_at %}<span class="visit-at">{{ c.visit_at.strftime('%H:%M') }}</span>{% endif %}
+        {% for title in c.done_titles %}<span class="done">{{ title }}</span>{% endfor %}</p>
         {% if c.note %}<p class="prose">{{ c.note }}</p>{% endif %}
+        {% if c.photos %}
+        <div class="photos">
+          {% for photo in c.photos %}
+          <a href="{{ url_for('photo', photo_id=photo.id, variant='full', watch=watch.token) }}"><img src="{{ url_for('photo', photo_id=photo.id, variant='thumb', watch=watch.token) }}" width="{{ photo.width }}" height="{{ photo.height }}" loading="lazy" decoding="async" alt="{{ watch.cat_name }}, photographed by {{ c.guard_name }}"></a>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <details class="remove">
+          <summary>Remove</summary>
+          {% for photo in c.photos %}
+          <form method="post" action="{{ url_for('delete_photo', photo_id=photo.id, watch=watch.token) }}"><button class="quiet">Delete photo {{ loop.index }}</button></form>
+          {% endfor %}
+          <form method="post" action="{{ url_for('delete_checkin', checkin_id=c.id, watch=watch.token) }}"><button class="quiet">Delete this check-in{% if c.photos %} and its photos{% endif %}</button></form>
+        </details>
       </li>
       {% endfor %}
     </ul>

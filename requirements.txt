@@ -1,6 +1,9 @@
 flask==3.1.2
 uvicorn==0.38.0
-# Listed separately because Wasmer's build drops extras such as psycopg[binary].
-# 3.2.9 is the version that its WASIX package index has for both.
-psycopg==3.2.9
-psycopg-binary==3.2.9
+# A range, not an exact pin: Wasmer only has the versions that its own index
+# builds for WASIX, and old ones disappear from it.
+psycopg[binary]>=3.2,<4
+pillow>=11,<13
+cryptography>=45,<51
+certifi
+tzdata

@@ -1,5 +1,5 @@
 <header class="longcat">
-  <a class="brand" href="{{ url_for('home') }}">
+  <a class="brand" href="{{ url_for('home', watch=watch.token) if watch else url_for('home') }}">
     <svg class="longcat-head" viewBox="0 0 120 94" width="120" height="94" aria-hidden="true" focusable="false">
       <path fill="#f0892b" d="M18 52L13 10Q14 3 21 7L44 23Q60 18 76 23L99 7Q106 3 107 10L102 52Q104 88 60 90Q16 88 18 52Z"/>
       <path fill="#f79fae" d="M21 17l3 21 14-11zM99 17l-3 21-14-11z"/>

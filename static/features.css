@@ -1,0 +1,145 @@
+/* The visits, setup, photos and album. Shared colours, type, forms and furniture
+   are in style.css. The scripts toggle .uploading, .failed, .current and .paused. */
+
+[hidden] { display: none !important; }
+
+/* ---- An album is ready ---- */
+.album-ready { display: grid; justify-content: start; margin: 0 0 1.5rem; padding: 1rem 1.5rem 1.1rem 6rem; color: var(--black); background: var(--eye) url(art/paw-on.svg) 1.4rem 50% / 3.4rem auto no-repeat; border-radius: 1.6rem; text-decoration: none; }
+.album-ready strong { font: 400 1.5rem/1.15 var(--display); }
+.album-ready span { text-decoration: underline; }
+
+/* ---- Today: a ginger cat's face, with a bowl for each visit ---- */
+.today { --ink: var(--black); --link: var(--black); --soft: #4b260b; position: relative; margin: 4.75rem 0 2.5rem; padding: 1.6rem 1.5rem 1.75rem; color: var(--ink); background: var(--ginger); border-radius: 1.5rem 1.5rem 3.5rem 3.5rem; }
+.today::before, .today::after { content: ""; position: absolute; bottom: calc(100% - 1.6rem); width: 5.5rem; height: 5rem; background: var(--ginger); z-index: -1; }
+.today::before { left: 0; clip-path: polygon(0 100%, 6% 8%, 9% 2%, 15% 2%, 100% 72%, 100% 100%); }
+.today::after { right: 0; clip-path: polygon(100% 100%, 94% 8%, 91% 2%, 85% 2%, 0 72%, 0 100%); }
+.today .head h2 { font-size: 2.1rem; }
+.stay { font-size: 1.1rem; }
+.stay:last-child { margin: 0; }
+.visits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12.5rem, 100%), 1fr)); gap: .6rem; }
+.visit { --bowl: url(art/fed-off.svg); display: grid; align-content: center; min-height: 4.75rem; padding: .6rem 1.1rem .6rem 5.4rem; color: var(--on-object); background: var(--paper) var(--bowl) 1rem 50% / 3.7rem auto no-repeat; border-radius: 1.4rem; }
+.visit time { font: 400 1.4rem/1.2 var(--display); }
+.visit-label { font-weight: 700; }
+.visit.is-done { --bowl: url(art/fed-on.svg); }
+.visit.is-due { background-color: var(--eye); }
+.visit.is-late { color: #fff4e2; background-color: #96102c; }
+.visit:is(.is-due, .is-late) .visit-state { font-weight: 700; }
+
+/* ---- Notifications: a collar with a bell ---- */
+.notify { --ink: #fff4e2; --error: #ffe08a; position: relative; margin: 0 0 3rem; padding: 1.4rem 1.5rem 1.5rem 7.5rem; color: var(--ink); background: var(--collar) url(art/bell.svg) 1.6rem 1.1rem / 4.4rem auto no-repeat; border-radius: 1rem; }
+.notify.on { padding-block: 1.1rem; }
+.notify h2 { margin-bottom: .4rem; }
+.notify p { max-width: 38rem; }
+.notify .actions { margin-top: 1.4rem; }
+.notify .actions:not(:has(> :not([hidden]))) { display: none; }
+
+/* ---- Care and check-in details ---- */
+.care h3 { margin: 1.1rem 0 .2rem; }
+.tick small { display: block; font-weight: 400; font-size: .95rem; line-height: 1.3; }
+.already { display: flex; flex-wrap: wrap; gap: 0 .6rem; color: var(--soft); }
+.already span { text-decoration: line-through; }
+
+/* ---- Photos ---- */
+.photo-picker { position: relative; margin-bottom: 1.1rem; }
+.photo-add { display: block; margin: 0; padding: .9rem 1rem; font: 400 1.2rem/1.2 var(--display); color: var(--ink); border: 3px dashed var(--ink); border-radius: 1.1rem; text-align: center; cursor: pointer; }
+.photo-add:hover { background: rgb(255 244 226 / .14); }
+#photo-files { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; }
+.photo-picker:has(#photo-files:focus-visible) .photo-add { outline: 3px solid var(--eye); outline-offset: 3px; }
+.photo-tray, .gallery { list-style: none; margin: .9rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: .9rem; }
+.photo-tray:empty { display: none; }
+.photo-tray li { display: grid; gap: .2rem; align-content: start; }
+.photo-tray img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #cfd9dc; border: .35rem solid #fff; }
+.photo-tray .uploading img { opacity: .5; }
+.photo-tray .failed img { border-color: #ff8f9c; }
+.photo-tray button { min-height: 2.5rem; padding: .3rem .6rem .4rem; font: 600 1rem/1.2 "Familjen Grotesk", system-ui, sans-serif; color: var(--ink); background: none; text-decoration: underline; }
+.photo-tray button::before { content: none; }
+.photos { display: flex; flex-wrap: wrap; gap: .9rem; margin: .8rem 0 .3rem; }
+.photos a, .gallery a { display: block; padding: .45rem .45rem 1.5rem; background: #fff; box-shadow: 0 1px 5px rgb(34 23 38 / .35); transition: transform .15s; }
+.photos img { display: block; width: auto; height: 8rem; max-width: 100%; object-fit: cover; }
+:is(.photos a, .gallery li):nth-child(3n+1) { rotate: -1.6deg; }
+:is(.photos a, .gallery li):nth-child(3n+2) { rotate: 1.3deg; }
+:is(.photos, .gallery) a:hover { transform: scale(1.04); }
+.visit-at { font-weight: 600; }
+
+/* Taking something back, and deleting the page */
+.remove { margin-top: .4rem; }
+summary { width: fit-content; min-height: 2.25rem; padding: .3rem 0; cursor: pointer; text-decoration: underline; }
+.remove form { margin: .7rem 0 0; }
+.remove button { margin: 0; padding: .4rem 1rem .5rem; min-height: 2.6rem; font: 600 1rem/1.2 "Familjen Grotesk", system-ui, sans-serif; }
+.remove button::before { content: none; }
+.danger { margin-top: 3rem; }
+.danger summary { color: var(--error); font-weight: 700; }
+.danger form { max-width: 28rem; margin-top: .75rem; }
+.danger button { color: #fff4e2; background: #96102c; }
+.danger button::before { background: #96102c; }
+
+/* ---- Setup: everything goes in one big box ---- */
+.setup { max-width: 48rem; margin: 0 auto; }
+.setup > section { margin-top: 1.5rem; }
+.setup > .box ~ section { margin-top: 3rem; }
+.links { padding: 1.4rem 1.5rem; color: var(--on-object); background: var(--paper); border-radius: 1.6rem; --soft: #5a3d2c; }
+.links > :last-child { margin: 0; }
+.link-row { display: flex; flex-wrap: wrap; gap: 0 .9rem; align-items: start; }
+.link-row input { flex: 1 1 14rem; min-width: 0; }
+.link-row button { margin-bottom: 1rem; }
+.box > section + section { margin-top: 2rem; padding-top: 2rem; border-top: 3px dashed var(--kraft-dark); }
+.box [data-add-row] { margin-top: .9rem; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0 1rem; align-items: end; margin-bottom: .9rem; padding: 1rem 1.1rem .2rem; background: rgb(255 246 234 / .55); border-radius: 1.2rem; }
+.task-row > div:first-of-type { grid-column: 1 / -1; }
+.row .wide, .row .weekdays { grid-column: 1 / -1; }
+.row :is([type=time], [type=date], select) { padding-inline: .55rem; }
+.row > button { justify-self: start; margin-bottom: 1rem; min-height: 2.6rem; padding: .3rem 0 .4rem; font: 600 1rem/1.2 "Familjen Grotesk", system-ui, sans-serif; color: var(--link); background: none; text-decoration: underline; }
+.row > button::before { content: none; }
+.weekday { position: relative; display: inline-block; margin: 0 .3rem .3rem 0; cursor: pointer; }
+.weekday input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.weekday span { display: grid; place-content: center; min-width: 3.3rem; min-height: 2.75rem; padding: 0 .6rem; background: var(--field); border: 2px solid var(--field-line); border-radius: .9rem; }
+.weekday :checked + span { color: var(--eye); background: var(--black); border-color: var(--black); }
+.weekday :focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* ---- Album ---- */
+.album > .actions button { color: var(--black); background: var(--ginger); }
+.album > .actions button::before { background: var(--ginger); }
+.gallery { grid-template-columns: repeat(auto-fill, minmax(min(10rem, 42%), 1fr)); gap: 1.4rem 1.2rem; margin: 2.25rem 0; }
+.gallery img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+
+/* ---- Slideshow ---- */
+.show { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #170e1b; color: #fff4e2; }
+.stage { position: absolute; inset: 0 0 8.25rem; overflow: hidden; }
+.slide { position: absolute; inset: 0; display: grid; place-content: center; opacity: 0; transition: opacity 1s; text-align: center; }
+.slide.current { opacity: 1; }
+.slide img { width: 100vw; height: calc(100dvh - 8.25rem); object-fit: contain; }
+.title-slide { padding: 0 1.25rem 11rem; color: var(--black); background: #f7b7bf url(art/sill.svg) 50% 100% / 37.5rem auto repeat-x; font-size: 1.35rem; font-weight: 600; }
+.show-name { margin-bottom: .5rem; font: 400 clamp(3.5rem, 17vw, 9rem)/1 var(--display); }
+.caption { position: absolute; inset: auto 0 8.25rem; margin: 0; padding: 2.5rem 1.25rem .8rem; font-size: 1.15rem; text-align: center; background: linear-gradient(transparent, rgb(23 14 27 / .85)); }
+.caption:empty { display: none; }
+.controls { position: absolute; inset: auto 0 .9rem; display: flex; justify-content: center; gap: .6rem; padding: 0 .75rem; }
+.controls button { padding-inline: 1.1rem; font-size: 1.1rem; color: var(--black); background: var(--ginger); }
+.controls button::before { background: var(--ginger); }
+.controls :focus-visible { outline-color: #fff4e2; }
+/* The longcat gets longer as the show goes on. */
+.show progress { appearance: none; position: absolute; inset: auto 0 5.4rem; width: 100%; height: 2.4rem; border: 0; background: #33233a; }
+.show progress::-webkit-progress-bar { background: #33233a; }
+.show progress::-webkit-progress-value { min-width: 3.2rem; background: url(art/ginger-head.svg) 100% 50% / auto 100% no-repeat, url(art/fur.svg) 0 0 / auto 100%; border-radius: 0 1.2rem 1.2rem 0; transition: width .8s; }
+.show progress::-moz-progress-bar { background: url(art/ginger-head.svg) 100% 50% / auto 100% no-repeat, url(art/fur.svg) 0 0 / auto 100%; border-radius: 0 1.2rem 1.2rem 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .photo-slide.current img { animation: drift-0 8s ease-out both; }
+  .drift-1.current img { animation-name: drift-1; }
+  .drift-2.current img { animation-name: drift-2; }
+  .drift-3.current img { animation-name: drift-3; }
+  .paused .slide img { animation-play-state: paused; }
+}
+@keyframes drift-0 { to { transform: scale(1.08); } }
+@keyframes drift-1 { from { transform: scale(1.08); } }
+@keyframes drift-2 { from { transform: scale(1.06) translateX(1.5%); } to { transform: scale(1.06) translateX(-1.5%); } }
+@keyframes drift-3 { from { transform: scale(1.06) translateY(-1.5%); } to { transform: scale(1.06) translateY(1.5%); } }
+
+@media (max-width: 30rem) {
+  .today { padding-inline: 1.15rem; }
+  .notify { padding: 5.9rem 1.15rem 1.4rem; background-position: 50% .7rem; }
+  .notify.on { padding-top: 5.9rem; }
+  .links { padding-inline: 1.15rem; }
+  .row { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); }
+  .title-slide { padding-bottom: 8rem; background-size: 25rem auto; }
+  .controls { gap: .4rem; }
+  .controls button { flex: 1; padding-inline: .3rem; font-size: 1rem; }
+}

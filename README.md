@@ -1,10 +1,30 @@
 # Kittywatch
 
-Instructions for looking after your cat, on a page you share with your pet-guards. They check in there each day and leave notes.
+A private page for your cat while you're away. You plan the visits, write down the food, the prep and the special jobs, and send your cat guard a link. They tick off each visit and take photos, and when the stay is over the photos become an album with a slideshow.
 
-Each cat gets its own page, picked out by the `watch` argument in the URL: `/?watch=<random id>`. There are no accounts. Anyone who has the link can read the page, check in and edit the instructions, so share it only with people you trust.
+There are no accounts, only random links (`/?watch=<random id>`), and each cat has two of them:
 
-It's a Flask app that keeps its data in PostgreSQL and runs on [Wasmer Edge](https://docs.wasmer.io/edge).
+| Link | Can do |
+| --- | --- |
+| Owner's | Everything below, plus change the plan and delete the page |
+| Guard's | Read the instructions, check in, add and remove photos, see the albums |
+
+Every page and every photo needs one of the two, so share the guard's link only with people you trust. The owner's link is the only way back to the setup.
+
+It's a Flask app that keeps its data in PostgreSQL and its photos on a volume, and runs on [Wasmer Edge](https://docs.wasmer.io/edge).
+
+## How it fits together
+
+| Where | What |
+| --- | --- |
+| `main.py` | The routes, reading forms, and response headers |
+| `kittywatch/watches.py` | All queries for a cat's page, and what there is to do today |
+| `kittywatch/schema.py`, `db.py` | Migrations, which run by themselves, and reused connections |
+| `kittywatch/photos.py` | Shrinks photos, strips their metadata (such as GPS) and stores them |
+| `kittywatch/reminders.py`, `push.py` | What to notify about, and Web Push |
+| `static/features.css` | Layout of the app's features, apart from the look in `style.css` |
+
+Every five minutes the job in `app.yaml` calls `/jobs/reminders`. It tells guards when a visit is due, tells everyone when one is an hour late, tells owners about check-ins, and announces finished albums. On iPhones, notifications only work once Kittywatch is on the Home Screen.
 
 ## Run it locally
 
@@ -18,7 +38,8 @@ pip install -r requirements-dev.txt
 export DB_HOST=localhost DB_PORT=5432 DB_NAME=kittywatch
 export DB_USERNAME=<you> DB_PASSWORD=<your password> DB_SSLMODE=prefer
 
-python main.py            # http://127.0.0.1:8000
+python main.py            # http://127.0.0.1:8000, photos go in data/photos
+curl -X POST http://127.0.0.1:8000/jobs/reminders   # what the job does
 python -m pytest          # adds rows to the same database
 ```
 
@@ -26,9 +47,9 @@ python -m pytest          # adds rows to the same database
 
 1. Import this repository at [wasmer.io/new](https://wasmer.io/new). If you're asked about a database, turn it on and pick **PostgreSQL**.
 2. In the app's **Settings > Git**, set the deployment branch to `main`. Each push to `main` then deploys.
-3. Open `/healthz` on the live app. `{"status":"ok"}` means that it reaches the database.
+3. Open `/healthz` on the live app. `{"status":"ok"}` means that it reaches the database and can save photos.
 
-`app.yaml` requests the PostgreSQL database, and Wasmer sets the variables below, so there are no secrets to add. The app creates its tables the first time it uses the database.
+`app.yaml` requests the PostgreSQL database, and Wasmer sets the variables below, so there are no secrets to add. The app creates its tables and its notification key the first time it needs them. `app.yaml` also creates the `photos` volume. **Renaming or removing that volume deletes every photo.**
 
 An app's database engine can't be changed later. If the app already has a MySQL database, delete that one first.
 
@@ -36,3 +57,4 @@ An app's database engine can't be changed later. If the app already has a MySQL 
 | --- | --- | --- |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | Wasmer | Database connection |
 | `DB_SSLMODE` | You, only when running locally | Defaults to `require`, which Wasmer needs |
+| `PHOTO_DIR` | `app.yaml` | Where photos are kept. Defaults to `data/photos` |

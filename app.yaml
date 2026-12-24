@@ -3,10 +3,25 @@
 # connect this repository to.
 kind: wasmer.io/App.v0
 package: .
+env:
+  PHOTO_DIR: /data/photos
 capabilities:
   database:
     engine: postgres
+volumes:
+  # Holds every photo. Renaming or removing it deletes them all for good.
+  - name: photos
+    mount: /data
 locality:
   regions:
-    # Currently the only region with managed databases.
+    # Currently the only region with managed databases, and one with volumes.
     - fr-roub1
+jobs:
+  # Sends the notifications that are due.
+  - name: reminders
+    trigger: "*/5 * * * *"
+    action:
+      fetch:
+        path: /jobs/reminders
+        method: POST
+        timeout: 60s

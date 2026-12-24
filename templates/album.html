@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ watch.cat_name }}'s album · Kittywatch{% endblock %}
+{% block head %}
+  <script src="{{ url_for('static', filename='album.js') }}" defer></script>
+{% endblock %}
+{% block main %}
+<div class="album">
+  <h1>{{ watch.cat_name }}'s album</h1>
+  <p class="lead">{{ stay.starts_on.strftime('%-d %B') }} to {{ stay.ends_on.strftime('%-d %B %Y') }}
+    {%- if stats.checkins %}, looked after by {{ stats.guards|join(', ') }}{% endif %}</p>
+  {% if pictures %}
+  <div class="actions">
+    <button type="button" id="play" hidden>Play the slideshow</button>
+    <a href="{{ url_for('album_zip', watch=watch.token, stay=stay.id) }}" download>Download all photos (zip)</a>
+  </div>
+  <ul class="gallery" id="gallery">
+    {% for p in pictures %}
+    <li>
+      <a href="{{ url_for('photo', photo_id=p.id, variant='full', watch=watch.token) }}"
+         data-day="{{ p.day.strftime('%A %-d %B') }}" data-guard="{{ p.guard_name }}" data-note="{{ p.note }}">
+        <img src="{{ url_for('photo', photo_id=p.id, variant='thumb', watch=watch.token) }}" width="{{ p.width }}" height="{{ p.height }}" loading="lazy" decoding="async" alt="{{ watch.cat_name }} on {{ p.day.strftime('%-d %B') }}, photographed by {{ p.guard_name }}">
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <dialog class="show" id="show" aria-label="Slideshow" data-cat-nap>
+    <div class="stage">
+      <div class="slide title-slide" data-slide="title">
+        <p class="show-name">{{ watch.cat_name }}</p>
+        <p>{{ stats.days }} {{ 'day' if stats.days == 1 else 'days' }} with {{ stats.guards|join(', ') }}</p>
+      </div>
+      <div class="slide title-slide" data-slide="end">
+        <p class="show-name">The end</p>
+        <p>{{ pictures|length }} {{ 'photo' if pictures|length == 1 else 'photos' }}, {{ stats.checkins }} {{ 'visit' if stats.checkins == 1 else 'visits' }}. Thank you, {{ stats.guards|join(', ') }}!</p>
+      </div>
+    </div>
+    <p class="caption" aria-live="polite"></p>
+    <progress max="1" value="0" aria-label="Slideshow progress"></progress>
+    <div class="controls">
+      <button type="button" data-show="back">Back</button>
+      <button type="button" data-show="pause">Pause</button>
+      <button type="button" data-show="next">Next</button>
+      <button type="button" data-show="close">Close</button>
+    </div>
+  </dialog>
+  {% else %}
+  <p class="hint">No photos from this stay.</p>
+  {% endif %}
+  <p><a href="{{ url_for('home', watch=watch.token) }}">Back to {{ watch.cat_name }}'s page</a></p>
+</div>
+{% endblock %}
