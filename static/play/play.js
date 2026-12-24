@@ -158,7 +158,7 @@ function start() {
     }
     if (cat.holding) {
       const { x, y } = cat.paws;
-      loot.style.transform = at(x, y);
+      loot.style.translate = `${x}px ${y}px`;
       meter.style.transform = `scaleX(${Math.min(1, cat.freedom)})`;
       placeBubble();
     }
@@ -179,7 +179,7 @@ function start() {
     if (shield.hidden) return;
     loot.classList.add("home");
     // The real pointer never left the mouse, so the paw flies back to it.
-    if (mouse) loot.style.transform = at(mouse.x, mouse.y);
+    if (mouse) loot.style.translate = `${mouse.x}px ${mouse.y}px`;
     setTimeout(() => {
       if (cat.holding) return;
       shield.hidden = true;

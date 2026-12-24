@@ -20,6 +20,7 @@
 .far path { stroke: var(--cat-fur-dark, #46324f); }
 
 .cat, .ball, .loot, .bubble, .dot { position: absolute; left: 0; top: 0; will-change: transform; }
+/* The paw is placed with `translate`, so that shaking it turns it on the spot. */
 .cat { width: 120px; height: 96px; margin: -90px 0 0 -60px; }
 .cat svg { display: block; overflow: visible; }
 .shadow { position: absolute; left: 20px; bottom: 1px; width: 80px; height: 10px; border-radius: 50%; background: #0003; }
@@ -71,7 +72,7 @@
 
 .loot { width: 32px; height: 32px; margin: -2px 0 0 -2px; transform-origin: 2px 2px; }
 .loot:not(.home) { scale: 1.4; animation: snatch .2s ease-in-out infinite alternate; }
-.loot.home { transition: transform .16s ease-in; }
+.loot.home { transition: translate .16s ease-in; }
 
 .bubble { width: max-content; max-width: 230px; padding: 8px 12px 10px; border-radius: 14px; background: #fff; color: #221726; font: 600 14px/1.3 system-ui, sans-serif; text-align: center; }
 .bubble small { display: block; font-weight: 400; }

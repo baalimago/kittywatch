@@ -24,7 +24,7 @@ export class Cat {
     Object.assign(this, { x, y, now, random });
     this.dir = 1;
     this.lift = 0;
-    this.speed = 0;
+    this.ground = y;
     this.misses = 0;
     this.freedom = 0; // 0 to 1: how far the cursor has wriggled loose
     this.nextHunt = now + RULES.firstHunt;
@@ -53,7 +53,8 @@ export class Cat {
     const step = Math.min(0.05, Math.max(0, now - this.now));
     this.now = now;
     this.x = clamp(this.x, 0, world.width);
-    this.y = clamp(this.y, 40, this.floor(world));
+    this.ground = this.floor(world);
+    this.y = clamp(this.y, 40, this.ground);
     return this[this.state](step, world);
   }
 
@@ -96,7 +97,6 @@ export class Cat {
   // --- states, one method each ---
 
   rest(step, world) {
-    this.speed = 0;
     if (world.target && !world.busy && this.now >= this.nextHunt) return this.enter("stalk");
     const onFloor = this.y > this.floor(world) - 4;
     // Never sit on top of a form that someone is filling in.
@@ -218,7 +218,8 @@ export class Cat {
   }
 
   flee() {
-    this.stroll(this.x - this.dir * 280, this.y + 60, 620);
+    // All the way down, so that it never sulks on top of something you need.
+    this.stroll(this.x - this.dir * 280, this.ground, 620);
   }
 
   moveTo(goal, pace, step) {
@@ -226,7 +227,6 @@ export class Cat {
     const dy = goal.y - this.y;
     const gap = Math.hypot(dx, dy);
     const stride = pace * step;
-    this.speed = pace;
     if (gap <= stride + 0.5) {
       this.x = goal.x;
       this.y = goal.y;
