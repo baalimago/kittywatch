@@ -48,7 +48,8 @@ def update(conn, watch_id, values):
     conn.execute(
         """UPDATE watches SET cat_name = %(cat_name)s, timezone = %(timezone)s,
                food = %(food)s, food_place = %(food_place)s, meal_prep = %(meal_prep)s,
-               instructions = %(instructions)s
+               instructions = %(instructions)s,
+               home_lat = %(home_lat)s, home_lng = %(home_lng)s
            WHERE id = %(id)s""",
         {**values, "id": watch_id},
     )

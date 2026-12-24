@@ -20,7 +20,7 @@ from flask import (
     url_for,
 )
 
-from kittywatch import photos, push, reminders, watches
+from kittywatch import photos, places, push, reminders, watches
 from kittywatch.db import db
 
 app = Flask(__name__)
@@ -117,6 +117,7 @@ def render_watch(conn, watch, form=None, error=None):
         latest=checkins[0] if checkins else None,
         today=now.date(),
         push_key=push.public_key(conn),
+        greets=watch["home_lat"] is not None and not watch["is_owner"],
         form=form or {},
         form_tasks=set(form.getlist("task")) if form else set(),
         form_photos=watches.unused_photos(conn, watch["id"], form.getlist("photo")) if form else [],
@@ -198,6 +199,7 @@ def render_edit(conn, watch, draft=None, error=None):
     stays = watches.stays(conn, watch["id"])
     draft = draft or {
         **watch,
+        "home": places.show(watch["home_lat"], watch["home_lng"]),
         "stay": watches.current_stay(stays, today),
         "times": watches.visit_times(conn, watch["id"]),
         "tasks": watches.tasks(conn, watch["id"]),
@@ -260,6 +262,7 @@ def read_setup():
         "food_place": clean("food_place", MAX_TEXT),
         "meal_prep": clean("meal_prep", MAX_TEXT),
         "instructions": clean("instructions", MAX_TEXT),
+        "home": clean("home", MAX_TITLE),
         "stay": {
             "starts_on": parse(date, request.form.get("starts_on", "")),
             "ends_on": parse(date, request.form.get("ends_on", "")),
@@ -270,11 +273,16 @@ def read_setup():
 
 
 def check_setup(conn, watch, draft):
-    """Raises Invalid, or returns the stay that the form's dates are for, if any."""
+    """Raises Invalid, or returns the stay that the form's dates are for, if any.
+    Also turns the text in `home` into `home_lat` and `home_lng`."""
     if not draft["cat_name"]:
         raise Invalid("Please enter your cat's name.")
     if not valid_timezone(conn, draft["timezone"]):
         raise Invalid("Please pick a time zone, such as Europe/Stockholm.")
+    home = places.parse(draft["home"])
+    if draft["home"] and home is None:
+        raise Invalid("Write where home is as two numbers, such as 59.329, 18.069.")
+    draft["home_lat"], draft["home_lng"] = home or (None, None)
     for task in draft["tasks"]:
         if task["repeats"] == "weekly" and not task["weekdays"]:
             raise Invalid(f"Pick the days for “{task['title']}”.")
@@ -427,6 +435,24 @@ def album_zip():
     response.headers.set("Content-Disposition", "attachment",
                          filename=f"kittywatch-{stay['starts_on']}.zip")
     return response
+
+
+# Arriving
+
+@app.post("/arrival")
+def arrival():
+    """Tells a guard's phone whether it is near the cat's home. The home itself is
+    never sent to a guard, and the guard's position is not kept."""
+    body = request.get_json(silent=True)
+    body = body if isinstance(body, dict) else {}
+    position = body.get("lat"), body.get("lng")
+    if not all(type(n) in (int, float) for n in position) or not places.valid(*position):
+        return jsonify(error="That isn't a position."), 400
+    with db() as conn:
+        watch = open_watch(conn)
+    if watch["home_lat"] is None:
+        abort(404)
+    return jsonify(near=places.is_near(watch, *position))
 
 
 # Web app and notifications

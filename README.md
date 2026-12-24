@@ -21,10 +21,19 @@ It's a Flask app that keeps its data in PostgreSQL and its photos on a volume, a
 | `kittywatch/watches.py` | All queries for a cat's page, and what there is to do today |
 | `kittywatch/schema.py`, `db.py` | Migrations, which run by themselves, and reused connections |
 | `kittywatch/photos.py` | Shrinks photos, strips their metadata (such as GPS) and stores them |
+| `kittywatch/places.py` | Where home is, and whether a guard is within 300 metres of it |
 | `kittywatch/reminders.py`, `push.py` | What to notify about, and Web Push |
 | `static/features.css` | Layout of the app's features, apart from the look in `style.css` |
 
 Every five minutes the job in `app.yaml` calls `/jobs/reminders`. It tells guards when a visit is due, tells everyone when one is an hour late, tells owners about check-ins, and announces finished albums. On iPhones, notifications only work once Kittywatch is on the Home Screen.
+
+### The thank-you on arrival
+
+The owner can pin their home in the setup. A guard who shares their location is then thanked when they come within 300 metres.
+
+- Browsers don't give websites a position in the background, so it only works while the guard has the page open, or when they open it there.
+- The home is stored rounded to three decimals (about 100 metres) and never sent to guards. A guard's position is compared on the server and not stored.
+- No map service is involved, so nobody else learns where the home is.
 
 ## Run it locally
 
