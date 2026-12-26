@@ -138,4 +138,11 @@ CREATE TABLE settings (
 );
 """
 
-MIGRATIONS = [FIRST_VERSION, VISITS_AND_PHOTOS]
+HOMES = """
+-- Rounded, see places.py. Both are null until the owner has pinned their home.
+ALTER TABLE watches
+    ADD COLUMN home_lat double precision,
+    ADD COLUMN home_lng double precision;
+"""
+
+MIGRATIONS = [FIRST_VERSION, VISITS_AND_PHOTOS, HOMES]

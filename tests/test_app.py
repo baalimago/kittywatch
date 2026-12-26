@@ -7,7 +7,7 @@ from datetime import timedelta
 import pytest
 from PIL import Image
 
-from kittywatch import db as database
+from kittywatch import db as database, places
 
 from .helpers import check_in, ids, make_watch, save, today, two_visits, upload
 
@@ -136,6 +136,7 @@ def test_a_row_of_another_cat_cannot_be_changed(client):
     {"cat_name": " "},
     {"timezone": "Mars/Olympus"},
     {"timezone": "../etc/passwd"},
+    {"home": "the red house"},
     {"ends_on": ""},
     {"ends_on": "2020-01-01"},
     {"task-1-repeats": "weekly"},
@@ -166,6 +167,45 @@ def test_delete_everything(client, jpeg, photo_dir):
     assert client.post(f"/delete?watch={owner}", data={"confirm_name": "misse"}).status_code == 303
     assert client.get(f"/?watch={guard}").status_code == 404
     assert not list(photo_dir.rglob("*.jpg"))
+
+
+def arrive(client, token, lat, lng):
+    return client.post(f"/arrival?watch={token}", json={"lat": lat, "lng": lng})
+
+
+def test_arriving(client):
+    owner, guard = make_watch(client)
+    assert arrive(client, guard, 59.3293, 18.0686).status_code == 404
+    assert 'id="arrive"' not in client.get(f"/?watch={guard}").text
+
+    assert save(client, owner, home="59.32934° N, 18.06861° E").status_code == 303
+    assert 'value="59.329, 18.069"' in client.get(f"/edit?watch={owner}").text
+    page = client.get(f"/?watch={guard}").text
+    assert 'id="arrive"' in page and "59.32" not in page and "18.06" not in page
+    assert 'id="arrive"' not in client.get(f"/?watch={owner}").text
+
+    assert arrive(client, guard, 59.3310, 18.0690).json == {"near": True}  # 220 m
+    assert arrive(client, guard, 59.3330, 18.0690).json == {"near": False}  # 440 m
+    assert arrive(client, "A" * 22, 59.3293, 18.0686).status_code == 404
+    for lat, lng in ((None, 1), ("59", "18"), (True, 1), (91, 0), (0, 181), (float("nan"), 0)):
+        assert arrive(client, guard, lat, lng).status_code == 400
+
+    assert save(client, owner, home="").status_code == 303
+    assert arrive(client, guard, 59.3293, 18.0686).status_code == 404
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("59.32934, 18.06861", (59.329, 18.069)),
+    ("(-33.8568, 151.2153)", (-33.857, 151.215)),
+    ("33.8568° S 70.5° W", (-33.857, -70.5)),
+    ("0, 0", (0, 0)),
+    ("Main Street 1", None),
+    ("59.3", None),
+    ("95, 18", None),
+    ("18.0, 200", None),
+])
+def test_reading_coordinates(text, expected):
+    assert places.parse(text) == expected
 
 
 def test_text_is_escaped(client):

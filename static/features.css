@@ -33,6 +33,30 @@
 .notify .actions { margin-top: 1.4rem; }
 .notify .actions:not(:has(> :not([hidden]))) { display: none; }
 
+/* ---- Arriving: a doormat, and the thank-you when a guard steps on it ---- */
+.mat { --ink: #fff4e2; position: relative; margin: 0 .9rem 3rem; padding: 1.6rem 1.75rem 1.75rem; color: var(--ink); background: var(--wood); outline: 3px dashed #c99a62; outline-offset: -.6rem; }
+.mat::before, .mat::after { content: ""; position: absolute; inset: 0 100% 0 auto; width: .9rem; background: repeating-linear-gradient(#c99a62 0 .22rem, transparent .22rem .5rem); }
+.mat::after { inset: 0 auto 0 100%; }
+.mat h2 { margin-bottom: .4rem; }
+.mat p { max-width: 40rem; }
+.mat .actions { margin-top: 1.4rem; }
+.mat button:not(.quiet) { color: var(--black); background: var(--eye); }
+.mat button:not(.quiet)::before { background: var(--eye); }
+.mat .actions:not(:has(> :not([hidden]))) { display: none; }
+.thanks { width: min(30rem, calc(100vw - 2rem)); padding: 2rem 1.5rem; overflow: hidden; text-align: center; color: var(--black); background: var(--eye); border: 0; border-radius: 2.5rem; }
+.thanks::backdrop { background: rgb(23 14 27 / .7); }
+.thanks > :not(.paws) { position: relative; }
+.thanks img { width: 13rem; height: auto; }
+.thanks h2 { margin: .75rem 0 .5rem; font-size: clamp(2.4rem, 11vw, 3.4rem); }
+.thanks p { font-size: 1.25rem; font-weight: 600; }
+.paws { position: absolute; inset: 0; pointer-events: none; }
+.paws i { position: absolute; left: calc(var(--x) * 1%); top: -3rem; width: 2.2rem; height: 2.2rem; background: url(art/paw-on.svg) center / contain no-repeat; opacity: .3; animation: paw-fall 3.2s calc(var(--d) * 1s) linear infinite backwards; }
+.paws i:nth-child(4n+1) { --x: 6; --d: 0; } .paws i:nth-child(4n+2) { --x: 32; --d: 1.1; }
+.paws i:nth-child(4n+3) { --x: 60; --d: .5; } .paws i:nth-child(4n) { --x: 86; --d: 1.7; }
+.paws i:nth-child(n+5) { margin-left: 1.6rem; animation-duration: 4.1s; }
+.paws i:nth-child(n+9) { margin-left: -1.2rem; animation-duration: 5.3s; }
+@keyframes paw-fall { to { transform: translateY(38rem) rotate(200deg); } }
+
 /* ---- Care and check-in details ---- */
 .care h3 { margin: 1.1rem 0 .2rem; }
 .tick small { display: block; font-weight: 400; font-size: .95rem; line-height: 1.3; }

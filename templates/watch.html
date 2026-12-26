@@ -3,6 +3,8 @@
 {% block head %}
   <script src="{{ url_for('static', filename='photos.js') }}" defer></script>
   <script src="{{ url_for('static', filename='notify.js') }}" defer></script>
+  {% if greets %}<script src="{{ url_for('static', filename='arrive.js') }}" defer></script>{% endif %}
+
 {% endblock %}
 
 {% macro task_box(task) %}
@@ -72,6 +74,28 @@
     <button type="button" class="quiet" data-notify="off" hidden>Turn off notifications</button>
   </div>
 </section>
+
+{% if greets %}
+<section class="mat" id="arrive" data-cat="{{ watch.cat_name }}" hidden>
+  <h2>{{ watch.cat_name }} wants to know when you're here</h2>
+  <p data-arrive="ask">Share your location, and there's a thank-you waiting when you get close. It's only checked while this page is open, and never saved.</p>
+  <p data-arrive="watching" role="status" hidden>{{ watch.cat_name }} is listening for your steps. Keep this page open, or open it when you arrive.</p>
+  <p data-arrive="thanked" hidden>You made it! {{ watch.cat_name }} knows you're here.</p>
+  <p data-arrive="rough" hidden>Your phone only shares a rough position. Allow the precise one in its location settings for this to work.</p>
+  <p data-arrive="denied" hidden>Location is blocked for this site. Allow it in your phone or browser settings, then reload.</p>
+  <div class="actions">
+    <button type="button" data-arrive="on">Share my location</button>
+    <button type="button" class="quiet" data-arrive="off" hidden>Stop sharing</button>
+  </div>
+</section>
+<dialog class="thanks" id="thanks" aria-labelledby="thanks-title">
+  <div class="paws" aria-hidden="true">{% for _ in range(12) %}<i></i>{% endfor %}</div>
+  <img src="{{ url_for('static', filename='art/box-cat.svg') }}" alt="">
+  <h2 id="thanks-title">Wow, thank you!</h2>
+  <p>You're the best, and {{ watch.cat_name }} knows it.</p>
+  <form method="dialog"><button>Go see {{ watch.cat_name }}</button></form>
+</dialog>
+{% endif %}
 
 <div class="columns">
   <section class="care">

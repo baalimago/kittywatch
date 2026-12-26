@@ -99,6 +99,18 @@
     </section>
 
     <section>
+      <h2>Where home is</h2>
+      <p>Pin your home, and {{ draft.cat_name or 'your cat' }} thanks your guard when they get there.</p>
+      <label for="home">Coordinates</label>
+      <div class="link-row">
+        <input id="home" name="home" maxlength="120" autocomplete="off" placeholder="59.329, 18.069" value="{{ draft.home }}">
+        <button type="button" class="quiet" id="find-home" hidden>I'm home now, use this spot</button>
+      </div>
+      <p id="home-status" role="status" hidden></p>
+      <p class="hint">Not at home? Hold your finger on your house in a map app (right-click on a computer) and copy the two numbers. We only save the spot to within about 100 metres, and guards never see it. Empty the box to remove it.</p>
+    </section>
+
+    <section>
       <h2>Visits each day</h2>
       <div data-rows="time">
         {% for time in draft.times %}{{ time_row(loop.index, time) }}{% endfor %}
